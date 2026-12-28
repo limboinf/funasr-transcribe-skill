@@ -67,8 +67,6 @@ The setup script stores its virtual environment outside the installed skill so s
 2. `$XDG_CACHE_HOME/funasr-transcribe/venv`
 3. `$HOME/.cache/funasr-transcribe/venv`
 
-Existing OpenClaw environments at `~/.openclaw/workspace/funasr_env` are neither deleted nor migrated; point `FUNASR_TRANSCRIBE_VENV` at one to keep using it.
-
 ## Models
 
 | `--model` | Checkpoint | Best for | Notes |

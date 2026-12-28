@@ -95,8 +95,6 @@ Example override:
 FUNASR_TRANSCRIBE_VENV=/path/to/venv bash scripts/install.sh
 ```
 
-Older versions of this skill used `~/.openclaw/workspace/funasr_env`. That directory is left untouched; set `FUNASR_TRANSCRIBE_VENV` to it if you want to keep using it.
-
 ## Requirements
 
 - Python 3.9–3.12 (3.13 works but is not declared by `funasr` upstream)

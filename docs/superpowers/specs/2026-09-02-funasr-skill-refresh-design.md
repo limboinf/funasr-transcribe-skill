@@ -12,13 +12,13 @@ Document `FunAudioLLM/Fun-ASR-Nano-2512` as the newer GPU-oriented flagship rath
 
 ## Portability
 
-Replace the OpenClaw-specific virtual-environment path with a cross-agent cache location. Resolve it in this order:
+Replace the agent-specific virtual-environment path with a cross-agent cache location. Resolve it in this order:
 
 1. `FUNASR_TRANSCRIBE_VENV` when explicitly set.
 2. `$XDG_CACHE_HOME/funasr-transcribe/venv` when `XDG_CACHE_HOME` is set.
 3. `$HOME/.cache/funasr-transcribe/venv` otherwise.
 
-Both shell scripts must use the same resolution logic. Existing OpenClaw environments are not deleted or migrated.
+Both shell scripts must use the same resolution logic. Existing environments are not deleted or migrated.
 
 ## Documentation
 
@@ -28,7 +28,7 @@ Revise `SKILL.md`, `README.md`, and `README.zh-CN.md` to:
 - Separate skill installation from one-time Python runtime setup.
 - Explain the default SenseVoiceSmall model and optional Nano-2512 flagship accurately.
 - State Python 3.8+ and the first-run model download requirement.
-- Remove OpenClaw-only path assumptions and stale Paraformer model lists.
+- Remove agent-specific path assumptions and stale Paraformer model lists.
 - Keep the privacy boundary explicit: inference is local, while setup and first use access package/model hosts.
 
 ## Implementation Boundaries
@@ -43,5 +43,5 @@ Revise `SKILL.md`, `README.md`, and `README.zh-CN.md` to:
 - Run shell syntax checks on `install.sh` and `transcribe.sh`.
 - Compile `transcribe.py` without importing FunASR.
 - Exercise argument and missing-file error paths without installing dependencies.
-- Search for stale OpenClaw virtual-environment paths and legacy default model identifiers.
+- Search for stale virtual-environment paths and legacy default model identifiers.
 - Review the final diff for consistency between English and Chinese documentation.

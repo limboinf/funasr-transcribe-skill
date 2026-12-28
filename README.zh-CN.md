@@ -95,8 +95,6 @@ Fun-ASR-Nano 不支持韩语等中/英/日以外的语言，硬喂会出现重�
 FUNASR_TRANSCRIBE_VENV=/path/to/venv bash scripts/install.sh
 ```
 
-旧版本使用 `~/.openclaw/workspace/funasr_env`。该目录不会被改动；想继续用它就把 `FUNASR_TRANSCRIBE_VENV` 指向它。
-
 ## 环境要求
 
 - Python 3.9–3.12（3.13 可用，但 `funasr` 上游未声明支持）

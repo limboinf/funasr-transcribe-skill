@@ -53,7 +53,7 @@ In `scripts/transcribe.py`:
 
 - [ ] **Step 4: Make virtual-environment storage portable**
 
-In both shell scripts, replace the OpenClaw path with:
+In both shell scripts, replace the agent-specific path with:
 
 ```bash
 VENV_DIR="${FUNASR_TRANSCRIBE_VENV:-${XDG_CACHE_HOME:-$HOME/.cache}/funasr-transcribe/venv}"
@@ -94,7 +94,7 @@ git commit -m "feat: upgrade local transcription to SenseVoice"
 
 - [ ] **Step 1: Rewrite skill metadata and operating instructions**
 
-Change the frontmatter description to third-person discovery copy covering local Chinese, Cantonese, and mixed-language transcription. Update quick start commands to be relative to the installed skill directory rather than OpenClaw-specific absolute paths. Replace the model list with SenseVoiceSmall + FSMN-VAD and identify Nano-2512 as the optional GPU flagship.
+Change the frontmatter description to third-person discovery copy covering local Chinese, Cantonese, and mixed-language transcription. Update quick start commands to be relative to the installed skill directory rather than agent-specific absolute paths. Replace the model list with SenseVoiceSmall + FSMN-VAD and identify Nano-2512 as the optional GPU flagship.
 
 - [ ] **Step 2: Add `npx skills` installation to both READMEs**
 
@@ -131,7 +131,7 @@ data = yaml.safe_load(frontmatter)
 assert data["name"] == "funasr-transcribe"
 assert data["description"]
 PY
-rg -n '\.openclaw|speech_paraformer-large|Python 3\.7' SKILL.md README.md README.zh-CN.md scripts || true
+rg -n 'speech_paraformer-large|Python 3\.7' SKILL.md README.md README.zh-CN.md scripts || true
 rg -n 'npx skills add limboinf/funasr-transcribe-skill|FunAudioLLM/SenseVoiceSmall|Fun-ASR-Nano-2512' SKILL.md README.md README.zh-CN.md
 git diff --check
 ```

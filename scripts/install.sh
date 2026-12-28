@@ -11,7 +11,6 @@ set -euo pipefail
 # 虚拟环境放在 skill 目录和 Agent 目录之外，这样更新 skill 不会抹掉依赖。
 # 解析顺序：FUNASR_TRANSCRIBE_VENV → $XDG_CACHE_HOME/funasr-transcribe/venv → ~/.cache/funasr-transcribe/venv
 VENV_DIR="${FUNASR_TRANSCRIBE_VENV:-${XDG_CACHE_HOME:-$HOME/.cache}/funasr-transcribe/venv}"
-LEGACY_VENV="$HOME/.openclaw/workspace/funasr_env"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PIP_INDEX_URL="${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}"
 # funasr 1.5.0 起内置 Fun-ASR-Nano 推理并带官方 CLI；torch>=2.3 是 Nano 用 sdpa 的下限。
@@ -69,11 +68,6 @@ else
     if [[ "$FORCE_REINSTALL" -eq 1 ]]; then
         echo "检测到 --force，正在重建虚拟环境: $VENV_DIR"
         rm -rf "$VENV_DIR"
-    elif [[ -z "${FUNASR_TRANSCRIBE_VENV:-}" && -d "$LEGACY_VENV" ]]; then
-        # 旧版 OpenClaw 路径的环境：不删除、不迁移，只提示如何继续使用。
-        echo "ℹ️  发现旧版 OpenClaw 环境，不会自动迁移: $LEGACY_VENV"
-        echo "   如需继续使用它：FUNASR_TRANSCRIBE_VENV=$LEGACY_VENV bash $SCRIPT_DIR/install.sh"
-        echo ""
     fi
 
     if ! select_python; then
