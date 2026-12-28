@@ -2,17 +2,19 @@
 
 [![skills.sh](https://skills.sh/b/limboinf/funasr-transcribe-skill)](https://skills.sh/limboinf/funasr-transcribe-skill)
 
-Local speech-to-text for Mandarin, Cantonese, English, Japanese, Korean, and mixed-language audio. The default pipeline uses Alibaba FunASR with CPU-friendly SenseVoiceSmall and keeps inference on your machine.
+Local speech-to-text for audio and video files, built on Alibaba FunASR's **Fun-ASR-Nano** model family. The default model handles Mandarin, Chinese dialects and regional accents, mixed Chinese-English, and Japanese; an optional 31-language model covers Korean, Cantonese, Vietnamese, Arabic, and more. Inference stays on your machine and needs no API key.
 
-中文说明请见 [README.zh-CN.md](README.zh-CN.md).
+中文说明请见 [README.zh-CN.md](README.zh-CN.md)。
 
 ## Highlights
 
-- Local inference with no paid transcription API
-- CPU-friendly SenseVoiceSmall model with FSMN-VAD
-- Language, emotion, and event tags cleaned into readable plain text
-- Transcript printed to stdout and written beside the source audio
-- Works as an Agent Skill or as standalone scripts
+- Local inference with no paid transcription API and no API key
+- Default model `Fun-ASR-Nano-2512` (800M, released December 2025) with native punctuation, inverse text normalization, and hotwords
+- Batch transcription of many files or a whole folder with a single model load
+- Plain text, timestamped JSON, or SRT subtitles
+- Automatic device selection: CUDA → Apple MPS → CPU (with CPU fallback if MPS fails); ModelScope → Hugging Face fallback for the first model download
+- Accepts video containers (`mp4`, `mov`, `mkv`, `webm`) by extracting audio with `ffmpeg`
+- Clean stdout (transcript only); logs, timing, and warnings go to stderr
 
 ## Install the Skill
 
@@ -38,38 +40,46 @@ cd funasr-transcribe-skill
 bash scripts/install.sh
 ```
 
+Setup installs `funasr>=1.5.0`, `torch>=2.3`, `torchaudio`, `modelscope`, and `huggingface_hub`. If the environment already exists it is upgraded in place; `--force` rebuilds it. When `uv` is on `PATH` it is used to speed up installation.
+
 ## Usage
 
 ```bash
-bash scripts/transcribe.sh /path/to/audio.ogg
+bash scripts/transcribe.sh /path/to/audio.m4a
 ```
 
-Common inputs include `.wav`, `.ogg`, `.mp3`, `.flac`, and `.m4a`, subject to the codecs available in the installed audio backend.
-
-The command:
-
-- prints recognized text to stdout
-- writes `<audio_filename>.txt` next to the source audio
-
-To rebuild the Python environment:
+More examples:
 
 ```bash
-bash scripts/install.sh --force
+bash scripts/transcribe.sh a.wav b.ogg ~/recordings/           # batch: model loads once
+bash scripts/transcribe.sh meeting.wav --hotwords "FunASR,通义实验室"
+bash scripts/transcribe.sh talk.mp4 -f srt -o ./subs           # subtitles from a video
+bash scripts/transcribe.sh clip.mp3 -m mlt-nano -l ko          # 31-language model, Korean
+bash scripts/transcribe.sh clip.wav -m sensevoice -d cpu       # fastest on CPU
+bash scripts/transcribe.sh -h                                  # all options
 ```
+
+Supported inputs are `.wav`, `.flac`, `.mp3`, `.ogg`, `.opus`, `.m4a`, `.aac`, and the video containers `.mp4`, `.mov`, `.mkv`, `.webm` (audio extracted with `ffmpeg`). A directory argument transcribes every supported file inside it, non-recursively.
+
+Output behavior:
+
+- Prints the transcript to stdout (for batch input each file is preceded by a `# <path>` header; `-f json` prints a JSON array)
+- Writes `<name>.txt` next to the source audio by default, or `<name>.json` / `<name>.srt` into `--output-dir`
+- Prints a per-file summary (timing, RTF, character count, warnings) to stderr
+- Exits with code 1 if any file failed, after processing the rest
 
 ## Models
 
-### Default: SenseVoiceSmall
+| `--model` | Checkpoint | Best for |
+| --- | --- | --- |
+| `nano` (default) | `FunAudioLLM/Fun-ASR-Nano-2512` | Chinese + 7 dialect groups / 26 regional accents, English, Japanese; hotwords; punctuation built in |
+| `mlt-nano` | `FunAudioLLM/Fun-ASR-MLT-Nano-2512` | 31 languages including Korean, Cantonese, Vietnamese, Thai, Arabic, and European languages |
+| `sensevoice` | `iic/SenseVoiceSmall` | Fastest on CPU; Chinese, English, Japanese, Korean, Cantonese |
+| `paraformer` | `paraformer-zh` (SeACo-Paraformer-large) | Mandarin-only route with character-level timestamps |
 
-The skill now uses [`FunAudioLLM/SenseVoiceSmall`](https://huggingface.co/FunAudioLLM/SenseVoiceSmall) with `fsmn-vad`. It is optimized for Mandarin, Cantonese, English, Japanese, and Korean, runs efficiently on CPU, and can recognize speech emotion and audio events. FunASR's rich-transcription postprocessor removes those control tags from the saved plain-text transcript.
+Fun-ASR-Nano does not support Korean and other languages outside Chinese/English/Japanese; feeding it such audio can produce repetition hallucinations, which the script detects and warns about. Use `mlt-nano` for those languages.
 
-This replaces the older Paraformer pipeline previously used by the skill.
-
-### Latest flagship: Fun-ASR-Nano-2512
-
-[`FunAudioLLM/Fun-ASR-Nano-2512`](https://huggingface.co/FunAudioLLM/Fun-ASR-Nano-2512) was released in December 2025 and is the newer 800M-parameter flagship for Chinese, English, Japanese, Chinese dialects, and regional accents. The official Python path is GPU-oriented, so it is documented here but is not the default for this CPU-first skill.
-
-See the official [FunASR model overview](https://github.com/modelscope/FunASR#model-zoo) for current model choices.
+Measured on an Apple M4 Pro with 65 seconds of mixed speech (model load excluded): `nano` on MPS 16 s, `nano` on CPU 25 s, `sensevoice` on CPU 3.5 s.
 
 ## Runtime Storage
 
@@ -85,29 +95,32 @@ Example override:
 FUNASR_TRANSCRIBE_VENV=/path/to/venv bash scripts/install.sh
 ```
 
+Older versions of this skill used `~/.openclaw/workspace/funasr_env`. That directory is left untouched; set `FUNASR_TRANSCRIBE_VENV` to it if you want to keep using it.
+
 ## Requirements
 
-- Python 3.8+
-- About 4 GB of free disk space for dependencies and cached models
-- 8 GB+ RAM recommended for smoother local inference
-- Network access during setup and the first model download
+- Python 3.9–3.12 (3.13 works but is not declared by `funasr` upstream)
+- About 1.5 GB for the virtual environment, plus about 2 GB per Nano checkpoint (SenseVoice and Paraformer add roughly 1 GB each)
+- 8 GB+ RAM recommended; Apple Silicon Macs use MPS automatically
+- `ffmpeg` only for video input or as a decode fallback
 
 ## Network, Security, and Privacy
 
 - Audio is processed locally after dependencies and models are available.
 - The scripts do not intentionally upload audio to a cloud ASR API.
-- Setup downloads Python packages from the configured Tsinghua PyPI mirror.
-- First use downloads SenseVoiceSmall and supporting model files from Hugging Face through FunASR.
+- Setup downloads Python packages from the configured Tsinghua PyPI mirror (`PIP_INDEX_URL` overrides it).
+- First use downloads model weights from ModelScope by default, or from Hugging Face with `--hub hf`; later runs reuse the local cache and work offline.
+- Nano checkpoints run through the code built into the `funasr` package; no remote code is executed.
 - Generated transcripts remain local unless you move or upload them.
 - No API key or secret is required.
 
-Only install and use the skill if you trust its scripts, package mirror, and upstream model providers.
+Only install and use this skill if you trust its scripts, package mirror, and upstream model providers.
 
 ## Troubleshooting
 
 ### Python is missing or too old
 
-Install Python 3.8 or later, then rerun `bash scripts/install.sh`.
+Install Python 3.12 (or any 3.9–3.12), then rerun `bash scripts/install.sh`. Set `FUNASR_PYTHON=/path/to/python` to choose an interpreter explicitly.
 
 ### The environment exists but is broken
 
@@ -117,21 +130,35 @@ bash scripts/install.sh --force
 
 ### The first transcription is slow
 
-The first run downloads and initializes model files. Later runs reuse the local cache.
+The first run downloads the model (about 2 GB). ModelScope is fast from mainland China; elsewhere add `--hub hf`, or rely on the automatic fallback. Loading Nano takes about 12 seconds on an M4 Pro; later runs are cached.
 
-### GPU inference is required
+### Garbled or looping text
 
-Follow the official [Fun-ASR-Nano-2512](https://huggingface.co/FunAudioLLM/Fun-ASR-Nano-2512) setup instead of only changing the CPU device string; GPU installations need compatible PyTorch/CUDA dependencies.
+The audio is probably in a language the selected model does not support, for example Korean with the default `nano`. The script prints a warning when it detects repetition hallucinations. Switch to `-m mlt-nano -l ko` (or another language code).
+
+### A name or term is recognized as a homophone
+
+Pass it as a hotword: `--hotwords "开放时间,FunASR"`.
+
+### GPU inference
+
+Nothing to edit: the scripts pick `cuda:0` when CUDA is available and `mps` on Apple Silicon, falling back to CPU if MPS fails. Use `--device` or `FUNASR_DEVICE` to override.
 
 ## Development
 
-Run the lightweight checks without downloading model weights:
+Run the lightweight checks without installing dependencies or downloading model weights:
 
 ```bash
 python3 -m unittest discover -s tests -v
 bash -n scripts/install.sh scripts/transcribe.sh
 python3 -m py_compile scripts/transcribe.py tests/test_transcribe.py
 ```
+
+`tests/test_transcribe.py` injects a fake `funasr` module, so it runs on a bare Python 3.9+.
+
+- `scripts/install.sh` creates or upgrades the runtime environment
+- `scripts/transcribe.sh` validates the environment and launches the Python entrypoint
+- `scripts/transcribe.py` loads the model once, transcribes every input, and writes text / JSON / SRT output
 
 ## License
 
