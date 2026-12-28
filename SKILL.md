@@ -3,12 +3,6 @@ name: funasr-transcribe
 description: Transcribes local audio and video (wav, mp3, m4a, ogg, flac, mp4, mov) to text with FunASR's Fun-ASR-Nano models, without cloud ASR APIs. Use for Mandarin, Chinese dialects and regional accents, mixed Chinese-English, Japanese, or 31 other languages; for hotwords, batch transcription of many files or a folder, SRT subtitles, and timestamped JSON. Triggers - 转录, 转写, 语音转文字, 会议录音转文字, transcribe, speech to text, generate subtitles (字幕) from a recording.
 homepage: https://github.com/limboinf/funasr-transcribe-skill
 compatibility: Requires Python 3.9–3.12, network access during setup and the first model download (about 2 GB), and a CPU with 8 GB+ RAM; CUDA and Apple MPS are used automatically when present.
-metadata:
-  clawdbot:
-    emoji: "🎙️"
-    requires:
-      env: []
-    files: ["README.md", "README.zh-CN.md", "LICENSE", "scripts/*"]
 ---
 
 # FunASR Transcribe
