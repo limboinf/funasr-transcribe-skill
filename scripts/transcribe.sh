@@ -7,6 +7,9 @@
 
 set -euo pipefail
 
+# 隔离宿主环境（如 Agent/IDE 注入的 PYTHONPATH/PYTHONHOME），避免不同 Python 版本的 C 扩展污染独立 venv
+unset PYTHONPATH PYTHONHOME
+
 # 与 install.sh 保持同一解析顺序：FUNASR_TRANSCRIBE_VENV → $XDG_CACHE_HOME/funasr-transcribe/venv → ~/.cache/funasr-transcribe/venv
 VENV_DIR="${FUNASR_TRANSCRIBE_VENV:-${XDG_CACHE_HOME:-$HOME/.cache}/funasr-transcribe/venv}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
